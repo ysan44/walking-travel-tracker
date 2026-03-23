@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>전국 걷기 여행 트래커</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#10B981">
+    <link rel="icon" href="icon-192.png">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        :root {
+            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --color-background-primary: #ffffff;
+            --color-background-secondary: #f8fafc;
+            --color-background-tertiary: #f1f5f9;
+            --color-background-info: #dbeafe;
+            --color-background-success: #dcfce7;
+            --color-text-primary: #0f172a;
+            --color-text-secondary: #64748b;
+            --color-text-tertiary: #94a3b8;
+            --color-text-info: #1e40af;
+            --color-text-success: #166534;
+            --color-border-primary: rgba(15, 23, 42, 0.4);
+            --color-border-secondary: rgba(15, 23, 42, 0.3);
+            --color-border-tertiary: rgba(15, 23, 42, 0.15);
+            --color-border-info: #60a5fa;
+            --color-border-success: #4ade80;
+            --border-radius-lg: 12px;
+            --border-radius-md: 8px;
+        }
+        
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --color-background-primary: #0f172a;
+                --color-background-secondary: #1e293b;
+                --color-background-tertiary: #334155;
+                --color-background-info: #1e3a8a;
+                --color-background-success: #14532d;
+                --color-text-primary: #f8fafc;
+                --color-text-secondary: #cbd5e1;
+                --color-text-tertiary: #94a3b8;
+                --color-text-info: #93c5fd;
+                --color-text-success: #86efac;
+                --color-border-primary: rgba(248, 250, 252, 0.4);
+                --color-border-secondary: rgba(248, 250, 252, 0.3);
+                --color-border-tertiary: rgba(248, 250, 252, 0.15);
+                --color-border-info: #3b82f6;
+                --color-border-success: #22c55e;
+            }
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background: var(--color-background-tertiary);
+            line-height: 1.5;
+        }
+        
+        .app {
+            padding: 1rem;
+            max-width: 480px;
+            margin: 0 auto;
+            min-height: 100vh;
+        }
+
+        /* 헤더 */
+        .header {
+            background: var(--color-background-primary);
+            border-radius: var(--border-radius-lg);
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+            border: 0.5px solid var(--color-border-tertiary);
+        }
+        
+        .title {
+            font-size: 20px;
+            font-weight: 500;
+            color: var(--color-text-primary);
+            margin-bottom: 1rem;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        
+        .stat-card {
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 28px;
+            font-weight: 500;
+            color: var(--color-text-primary);
+        }
+        
+        .stat-label {
+            font-size: 13px;
+            color: var(--color-text-secondary);
+            margin-top: 4px;
+        }
+        
+        .progress-circle {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 8px;
+        }
+
+        /* 검색 */
+        .search-container {
+            margin-bottom: 1rem;
+        }
+        
+        .search-box {
+            width: 100%;
+            padding: 12px 16px;
+            border: 0.5px solid var(--color-border-secondary);
+            border-radius: var(--border-radius-lg);
+            background: var(--color-background-primary);
+            color: var(--color-text-primary);
+            font-size: 16px;
+            font-family: var(--font-sans);
+        }
+        
+        .search-box:focus {
+            outline: none;
+            border-color: var(--color-text-primary);
+        }
+
+        /* 탭 */
+        .tabs {
+            display: flex;
+            background: var(--color-background-primary);
+            border-radius: var(--border-radius-lg);
+            padding: 4px;
+            margin-bottom: 1rem;
+            border: 0.5px solid var(--color-border-tertiary);
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            background: none;
+            color: var(--color-text-secondary);
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+        
+        .tab.active {
+            background: var(--color-text-primary);
+            color: var(--color-background-primary);
+        }
+        
+        .panel {
+            display: none;
+        }
+        
+        .panel.active {
+            display: block;
+        }
+
+        /* 데이터 관리 */
+        .data-section {
+            background: var(--color-background-primary);
+            border-radius: var(--border-radius-lg);
+            padding: 1rem;
+            border: 0.5px solid var(--color-border-tertiary);
+            margin-bottom: 1rem;
+        }
+        
+        .section-title {
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--color-text-primary);
+            margin-bottom: 1rem;
+        }
+        
+        .data-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .action-btn {
+            padding: 12px 16px;
+            border: 0.5px solid var(--color-border-secondary);
+            border-radius: 8px;
+            background: var(--color-background-primary);
+            color: var(--color-text-primary);
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+        
+        .action-btn:hover {
+            background: var(--color-background-secondary);
+        }
+        
+        .action-btn:active {
+            transform: scale(0.98);
+        }
+        
+        .action-btn.primary {
+            background: var(--color-text-primary);
+            color: var(--color-background-primary);
+            border-color: var(--color-text-primary);
+        }
+        
+        .action-btn.danger {
+            background: #ef4444;
+            color: white;
+            border-color: #ef4444;
+        }
+
+        /* 파일 입력 */
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+        
+        .file-input {
+            position: absolute;
+            left: -9999px;
+            opacity: 0;
+        }
+        
+        .file-input-label {
+            padding: 12px 16px;
+            border: 0.5px solid var(--color-border-secondary);
+            border-radius: 8px;
+            background: var(--color-background-primary);
+            color: var(--color-text-primary);
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+            width: 100%;
+        }
+        
+        .file-input-label:hover {
+            background: var(--color-background-secondary);
+        }
+
+        /* 지역 목록 */
+        .regions-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .region-card {
+            background: var(--color-background-primary);
+            border-radius: var(--border-radius-lg);
+            border: 0.5px solid var(--color-border-tertiary);
+            overflow: hidden;
+        }
+        
+        .region-header {
+            padding: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .region-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .region-circle {
+            width: 40px;
+            height: 40px;
+            position: relative;
+        }
+        
+        .region-name {
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--color-text-primary);
+        }
+        
+        .region-trail {
+            font-size: 13px;
+            color: var(--color-text-secondary);
+            margin-top: 2px;
+        }
+        
+        .region-stats {
+            text-align: right;
+        }
+        
+        .region-count {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--color-text-primary);
+        }
+        
+        .region-percentage {
+            font-size: 12px;
+            color: var(--color-text-secondary);
+        }
+        
+        .cities-grid {
+            display: none;
+            padding: 0 16px 16px;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 8px;
+        }
+        
+        .cities-grid.open {
+            display: grid;
+        }
+        
+        .city-card {
+            padding: 12px;
+            border: 0.5px solid var(--color-border-tertiary);
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            background: var(--color-background-secondary);
+            transition: all 0.2s;
+            position: relative;
+        }
+        
+        .city-card.visited {
+            background: #ecfdf5;
+            border-color: #10b981;
+            color: #065f46;
+        }
+        
+        .city-card:active {
+            transform: scale(0.98);
+        }
+        
+        .city-name {
+            font-size: 13px;
+            font-weight: 500;
+        }
+        
+        .city-status {
+            font-size: 11px;
+            margin-top: 4px;
+            opacity: 0.8;
+        }
+
+        /* 기록 */
+        .records-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .record-card {
+            background: var(--color-background-primary);
+            border-radius: var(--border-radius-lg);
+            padding: 16px;
+            border: 0.5px solid var(--color-border-tertiary);
+        }
+        
+        .record-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+        
+        .record-city {
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--color-text-primary);
+        }
+        
+        .record-date {
+            font-size: 13px;
+            color: var(--color-text-secondary);
+        }
+        
+        .record-who {
+            display: inline-block;
+            background: var(--color-background-info);
+            color: var(--color-text-info);
+            font-size: 11px;
+            padding: 4px 8px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+        }
+        
+        .record-notes {
+            font-size: 14px;
+            color: var(--color-text-secondary);
+            line-height: 1.5;
+        }
+
+        /* 모달 */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            z-index: 100;
+            padding: 1rem;
+        }
+        
+        .modal {
+            background: var(--color-background-primary);
+            border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0;
+            width: 100%;
+            max-width: 480px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            padding: 20px 20px 16px;
+            border-bottom: 0.5px solid var(--color-border-tertiary);
+        }
+        
+        .modal-title {
+            font-size: 18px;
+            font-weight: 500;
+            color: var(--color-text-primary);
+            margin-bottom: 8px;
+        }
+        
+        .modal-body {
+            padding: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 16px;
+        }
+        
+        .form-label {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--color-text-primary);
+            display: block;
+            margin-bottom: 8px;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            border: 0.5px solid var(--color-border-secondary);
+            border-radius: 8px;
+            font-size: 16px;
+            background: var(--color-background-primary);
+            color: var(--color-text-primary);
+            font-family: var(--font-sans);
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--color-text-primary);
+        }
+        
+        .form-textarea {
+            height: 100px;
+            resize: vertical;
+        }
+        
+        .trail-info {
+            background: var(--color-background-success);
+            border: 0.5px solid var(--color-border-success);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 16px;
+        }
+        
+        .trail-title {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--color-text-success);
+            margin-bottom: 4px;
+        }
+        
+        .trail-desc {
+            font-size: 13px;
+            color: var(--color-text-success);
+        }
+        
+        .modal-footer {
+            padding: 16px 20px;
+            border-top: 0.5px solid var(--color-border-tertiary);
+            display: flex;
+            gap: 8px;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            border: 0.5px solid var(--color-border-secondary);
+            background: var(--color-background-primary);
+            color: var(--color-text-primary);
+            transition: all 0.2s;
+        }
+        
+        .btn:active {
+            transform: scale(0.98);
+        }
+        
+        .btn-primary {
+            background: var(--color-text-primary);
+            color: var(--color-background-primary);
+            border-color: var(--color-text-primary);
+        }
+
+        /* 알림 */
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--color-background-primary);
+            border: 0.5px solid var(--color-border-secondary);
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-size: 14px;
+            color: var(--color-text-primary);
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            opacity: 0;
+            transition: all 0.3s;
+        }
+        
+        .toast.show {
+            opacity: 1;
+        }
+        
+        .toast.success {
+            background: #ecfdf5;
+            border-color: #10b981;
+            color: #065f46;
+        }
+        
+        .toast.error {
+            background: #fef2f2;
+            border-color: #ef4444;
+            color: #991b1b;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 3rem;
+            color: var(--color-text-tertiary);
+        }
+        
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .data-info {
+            background: var(--color-background-info);
+            border: 0.5px solid var(--color-border-info);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 16px;
+            font-size: 13px;
+            color: var(--color-text-info);
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- 헤더 -->
+        <div class="header">
+            <div class="title">🚶‍♂️ 전국 걷기 여행</div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="progress-circle" id="progressCircle"></div>
+                    <div class="stat-label">전체 달성률</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number"><span id="visitedCount">0</span>/<span id="totalCount">0</span></div>
+                    <div class="stat-label">방문 완료</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 검색 -->
+        <div class="search-container">
+            <input type="text" class="search-box" id="searchBox" placeholder="🔍 지역이나 시군 검색...">
+        </div>
+
+        <!-- 탭 -->
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('list')">지역 목록</button>
+            <button class="tab" onclick="showTab('records')">여행 기록</button>
+            <button class="tab" onclick="showTab('data')">데이터 관리</button>
+        </div>
+
+        <!-- 지역 목록 -->
+        <div class="panel active" id="panel-list">
+            <div class="regions-grid" id="regionsList"></div>
+        </div>
+
+        <!-- 여행 기록 -->
+        <div class="panel" id="panel-records">
+            <div class="records-grid" id="recordsList"></div>
+        </div>
+
+        <!-- 데이터 관리 -->
+        <div class="panel" id="panel-data">
+            <div class="data-section">
+                <div class="section-title">📊 데이터 현황</div>
+                <div class="data-info">
+                    <div>총 <strong id="dataCount">0</strong>개 지역 기록</div>
+                    <div>마지막 업데이트: <span id="lastUpdate">-</span></div>
+                </div>
+            </div>
+
+            <div class="data-section">
+                <div class="section-title">💾 데이터 백업</div>
+                <div class="data-actions">
+                    <button class="action-btn primary" onclick="exportData()">
+                        📤 데이터 내보내기 (JSON)
+                    </button>
+                    <div class="file-input-wrapper">
+                        <input type="file" id="importFile" class="file-input" accept=".json" onchange="importData(event)">
+                        <label for="importFile" class="file-input-label">
+                            📥 데이터 가져오기 (JSON)
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="data-section">
+                <div class="section-title">🤝 공유하기</div>
+                <div class="data-actions">
+                    <button class="action-btn" onclick="shareData()">
+                        📱 텍스트로 공유하기
+                    </button>
+                    <button class="action-btn" onclick="copyDataLink()">
+                        🔗 링크 복사하기
+                    </button>
+                </div>
+            </div>
+
+            <div class="data-section">
+                <div class="section-title">⚠️ 위험 구역</div>
+                <div class="data-actions">
+                    <button class="action-btn danger" onclick="clearAllData()">
+                        🗑️ 모든 데이터 삭제
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 전체 JavaScript 코드는 여기에 포함됩니다
+        const regions = [
+            { name: '서울특별시', short: '서울', cities: ['서울특별시'], trail: '서울 둘레길 157km 8코스' },
+            { name: '부산광역시', short: '부산', cities: ['부산광역시'], trail: '갈맷길 278km' },
+            { name: '대구광역시', short: '대구', cities: ['대구광역시'], trail: '팔공산 둘레길' },
+            { name: '인천광역시', short: '인천', cities: ['인천광역시'], trail: '강화나들길 310km' },
+            { name: '광주광역시', short: '광주', cities: ['광주광역시'], trail: '무등산 둘레길' },
+            { name: '대전광역시', short: '대전', cities: ['대전광역시'], trail: '계족산 황톳길' },
+            { name: '울산광역시', short: '울산', cities: ['울산광역시'], trail: '영남알프스 둘레길' },
+            { name: '세종특별자치시', short: '세종', cities: ['세종특별자치시'], trail: '호수공원 둘레길' },
+            { 
+                name: '경기도', short: '경기',
+                cities: ['수원시', '성남시', '안양시', '안산시', '용인시', '부천시', '평택시', '안성시', '김포시', '화성시', '광명시', '양주시', '포천시', '여주시', '연천군', '가평군', '양평군', '시흥시', '군포시', '의왕시', '하남시', '오산시', '이천시', '광주시', '과천시', '구리시', '남양주시', '동두천시', '의정부시', '고양시', '파주시'],
+                trail: '경기 둘레길 860km'
+            },
+            { 
+                name: '강원특별자치도', short: '강원',
+                cities: ['춘천시', '원주시', '강릉시', '동해시', '태백시', '속초시', '삼척시', '홍천군', '횡성군', '영월군', '평창군', '정선군', '철원군', '화천군', '양구군', '인제군', '고성군', '양양군'],
+                trail: '해파랑길 강원구간'
+            },
+            { 
+                name: '충청북도', short: '충북',
+                cities: ['청주시', '충주시', '제천시', '보은군', '옥천군', '영동군', '증평군', '진천군', '괴산군', '음성군', '단양군'],
+                trail: '하늘재길(충북알프스)'
+            },
+            { 
+                name: '충청남도', short: '충남',
+                cities: ['천안시', '공주시', '보령시', '아산시', '서산시', '논산시', '계룡시', '당진시', '금산군', '부여군', '서천군', '청양군', '홍성군', '예산군', '태안군'],
+                trail: '태안해안 국립공원 탐방로'
+            },
+            { 
+                name: '전북특별자치도', short: '전북',
+                cities: ['전주시', '군산시', '익산시', '정읍시', '남원시', '김제시', '완주군', '진안군', '무주군', '장수군', '임실군', '순창군', '고창군', '부안군'],
+                trail: '지리산 둘레길 전북구간'
+            },
+            { 
+                name: '전라남도', short: '전남',
+                cities: ['목포시', '여수시', '순천시', '나주시', '광양시', '담양군', '곡성군', '구례군', '고흥군', '보성군', '화순군', '장흥군', '강진군', '해남군', '영암군', '무안군', '함평군', '영광군', '장성군', '완도군', '진도군', '신안군'],
+                trail: '남파랑길 전남구간'
+            },
+            { 
+                name: '경상북도', short: '경북',
+                cities: ['포항시', '경주시', '김천시', '안동시', '구미시', '영주시', '영천시', '상주시', '문경시', '경산시', '의성군', '청송군', '영양군', '영덕군', '청도군', '고령군', '성주군', '칠곡군', '예천군', '봉화군', '울진군', '울릉군', '군위군'],
+                trail: '낙동강 걷기길'
+            },
+            { 
+                name: '경상남도', short: '경남',
+                cities: ['창원시', '진주시', '통영시', '사천시', '김해시', '밀양시', '거제시', '양산시', '의령군', '함안군', '창녕군', '고성군', '남해군', '하동군', '산청군', '함양군', '거창군', '합천군'],
+                trail: '지리산 둘레길 경남구간'
+            },
+            { 
+                name: '제주특별자치도', short: '제주',
+                cities: ['제주시', '서귀포시'],
+                trail: '올레길 437km 27코스'
+            }
+        ];
+
+        let visits = {};
+        let currentModal = null;
+        let filteredRegions = regions;
+
+        // Service Worker 등록 (PWA용)
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(registration => console.log('SW registered'))
+                    .catch(registrationError => console.log('SW registration failed'));
+            });
+        }
+
+        // 전체 기능 코드... (여기서는 줄여서 표시)
+        function init() {
+            loadData();
+            updateStats();
+            updateDataInfo();
+            renderRegionsList();
+            renderRecords();
+            setupSearch();
+            loadSharedData();
+        }
+
+        function loadData() {
+            try {
+                const stored = localStorage.getItem('kr_img_v1');
+                if (stored) {
+                    visits = JSON.parse(stored);
+                }
+            } catch (e) {
+                console.log('Failed to load data');
+            }
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem('kr_img_v1', JSON.stringify(visits));
+                localStorage.setItem('kr_last_update', new Date().toISOString());
+                updateDataInfo();
+            } catch (e) {
+                console.log('Failed to save data');
+            }
+        }
+
+        function updateDataInfo() {
+            const recordCount = Object.keys(visits).length;
+            document.getElementById('dataCount').textContent = recordCount;
+            
+            const lastUpdate = localStorage.getItem('kr_last_update');
+            if (lastUpdate) {
+                const date = new Date(lastUpdate);
+                document.getElementById('lastUpdate').textContent = 
+                    date.toLocaleDateString('ko-KR') + ' ' + date.toLocaleTimeString('ko-KR', {hour: '2-digit', minute: '2-digit'});
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => toast.classList.add('show'), 100);
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => document.body.removeChild(toast), 300);
+            }, 3000);
+        }
+
+        function exportData() {
+            try {
+                const exportData = {
+                    version: '1.0',
+                    exportDate: new Date().toISOString(),
+                    visits: visits,
+                    stats: {
+                        totalRecords: Object.keys(visits).length,
+                        visitedCount: Object.values(visits).filter(v => v.visited).length
+                    }
+                };
+                
+                const dataStr = JSON.stringify(exportData, null, 2);
+                const dataBlob = new Blob([dataStr], {type: 'application/json'});
+                const url = URL.createObjectURL(dataBlob);
+                
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `전국걷기여행_${new Date().toISOString().slice(0,10)}.json`;
+                link.click();
+                
+                URL.revokeObjectURL(url);
+                showToast('데이터를 성공적으로 내보냈습니다!');
+            } catch (e) {
+                showToast('데이터 내보내기에 실패했습니다.', 'error');
+            }
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importData = JSON.parse(e.target.result);
+                    
+                    if (importData.visits) {
+                        const currentCount = Object.keys(visits).length;
+                        const importCount = Object.keys(importData.visits).length;
+                        
+                        if (currentCount > 0) {
+                            if (!confirm(`현재 ${currentCount}개의 기록이 있습니다.\n가져오는 데이터(${importCount}개)로 덮어쓰시겠습니까?`)) {
+                                return;
+                            }
+                        }
+                        
+                        visits = importData.visits;
+                        saveData();
+                        updateStats();
+                        renderRegionsList();
+                        renderRecords();
+                        showToast(`${importCount}개의 기록을 성공적으로 가져왔습니다!`);
+                    } else {
+                        showToast('올바른 형식의 파일이 아닙니다.', 'error');
+                    }
+                } catch (e) {
+                    showToast('파일을 읽는데 실패했습니다.', 'error');
+                }
+            };
+            reader.readAsText(file);
+            
+            event.target.value = '';
+        }
+
+        function shareData() {
+            const visitedPlaces = Object.values(visits).filter(v => v.visited);
+            if (visitedPlaces.length === 0) {
+                showToast('공유할 기록이 없습니다.', 'error');
+                return;
+            }
+            
+            const totalCities = regions.reduce((sum, region) => sum + region.cities.length, 0);
+            const percentage = Math.round((visitedPlaces.length / totalCities) * 100);
+            
+            let shareText = `🚶‍♂️ 전국 걷기 여행 현황\n\n`;
+            shareText += `📊 전체 진행률: ${visitedPlaces.length}/${totalCities} (${percentage}%)\n\n`;
+            shareText += `📍 방문 완료 지역:\n`;
+            
+            const groupedVisits = {};
+            visitedPlaces.forEach(visit => {
+                if (!groupedVisits[visit.regionShort]) {
+                    groupedVisits[visit.regionShort] = [];
+                }
+                groupedVisits[visit.regionShort].push(visit);
+            });
+            
+            Object.entries(groupedVisits).forEach(([regionShort, places]) => {
+                const regionName = regions.find(r => r.short === regionShort)?.name;
+                shareText += `\n${regionName} (${places.length}개)\n`;
+                places.forEach(place => {
+                    shareText += `• ${place.city}`;
+                    if (place.date) shareText += ` (${place.date})`;
+                    shareText += `\n`;
+                });
+            });
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: '전국 걷기 여행 현황',
+                    text: shareText
+                });
+            } else if (navigator.clipboard) {
+                navigator.clipboard.writeText(shareText).then(() => {
+                    showToast('클립보드에 복사되었습니다!');
+                });
+            } else {
+                const textarea = document.createElement('textarea');
+                textarea.value = shareText;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                showToast('클립보드에 복사되었습니다!');
+            }
+        }
+
+        function copyDataLink() {
+            try {
+                const data = btoa(JSON.stringify(visits));
+                const url = `${window.location.href}#data=${data}`;
+                
+                if (navigator.clipboard) {
+                    navigator.clipboard.writeText(url).then(() => {
+                        showToast('공유 링크가 클립보드에 복사되었습니다!');
+                    });
+                } else {
+                    showToast('이 기능은 지원되지 않는 브라우저입니다.', 'error');
+                }
+            } catch (e) {
+                showToast('링크 생성에 실패했습니다.', 'error');
+            }
+        }
+
+        function clearAllData() {
+            if (confirm('정말로 모든 데이터를 삭제하시겠습니까?\n이 작업은 되돌릴 수 없습니다.')) {
+                visits = {};
+                localStorage.removeItem('kr_img_v1');
+                localStorage.removeItem('kr_last_update');
+                updateStats();
+                updateDataInfo();
+                renderRegionsList();
+                renderRecords();
+                showToast('모든 데이터가 삭제되었습니다.');
+            }
+        }
+
+        function loadSharedData() {
+            const hash = window.location.hash;
+            if (hash.startsWith('#data=')) {
+                try {
+                    const data = JSON.parse(atob(hash.substring(6)));
+                    if (Object.keys(visits).length === 0 && Object.keys(data).length > 0) {
+                        visits = data;
+                        saveData();
+                        showToast('공유받은 데이터를 불러왔습니다!');
+                    }
+                } catch (e) {
+                    console.log('Failed to load shared data');
+                }
+            }
+        }
+
+        function updateStats() {
+            let total = 0;
+            let visited = 0;
+            
+            regions.forEach(region => {
+                region.cities.forEach(city => {
+                    total++;
+                    const key = region.short + '|' + city;
+                    if (visits[key] && visits[key].visited) {
+                        visited++;
+                    }
+                });
+            });
+            
+            document.getElementById('visitedCount').textContent = visited;
+            document.getElementById('totalCount').textContent = total;
+            
+            const percentage = total > 0 ? Math.round((visited / total) * 100) : 0;
+            createProgressCircle(percentage);
+        }
+
+        function createProgressCircle(percentage) {
+            const container = document.getElementById('progressCircle');
+            const size = 80;
+            const strokeWidth = 8;
+            const radius = (size - strokeWidth) / 2;
+            const circumference = radius * 2 * Math.PI;
+            const offset = circumference - (percentage / 100) * circumference;
+            
+            container.innerHTML = `
+                <svg width="${size}" height="${size}" style="transform: rotate(-90deg);">
+                    <circle cx="${size/2}" cy="${size/2}" r="${radius}" fill="none" 
+                            stroke="var(--color-border-tertiary)" stroke-width="${strokeWidth}"/>
+                    <circle cx="${size/2}" cy="${size/2}" r="${radius}" fill="none" 
+                            stroke="#10B981" stroke-width="${strokeWidth}"
+                            stroke-dasharray="${circumference}" 
+                            stroke-dashoffset="${offset}"
+                            style="transition: stroke-dashoffset 0.5s ease-in-out;"/>
+                </svg>
+                <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;">
+                    <div style="text-align:center;">
+                        <div style="font-size:18px;font-weight:500;color:var(--color-text-primary);">${percentage}%</div>
+                    </div>
+                </div>
+            `;
+            container.style.position = 'relative';
+        }
+
+        function createRegionCircle(visited, total) {
+            const size = 40;
+            const strokeWidth = 4;
+            const radius = (size - strokeWidth) / 2;
+            const circumference = radius * 2 * Math.PI;
+            const percentage = total > 0 ? (visited / total) * 100 : 0;
+            const offset = circumference - (percentage / 100) * circumference;
+            
+            return `
+                <svg width="${size}" height="${size}" style="transform: rotate(-90deg);">
+                    <circle cx="${size/2}" cy="${size/2}" r="${radius}" fill="none" 
+                            stroke="var(--color-border-tertiary)" stroke-width="${strokeWidth}"/>
+                    <circle cx="${size/2}" cy="${size/2}" r="${radius}" fill="none" 
+                            stroke="#10B981" stroke-width="${strokeWidth}"
+                            stroke-dasharray="${circumference}" 
+                            stroke-dashoffset="${offset}"/>
+                </svg>
+                <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;">
+                    <div style="font-size:10px;font-weight:500;color:var(--color-text-primary);">${visited}</div>
+                </div>
+            `;
+        }
+
+        function renderRegionsList() {
+            const container = document.getElementById('regionsList');
+            container.innerHTML = '';
+            
+            filteredRegions.forEach(region => {
+                const visitedCount = region.cities.filter(city => {
+                    const key = region.short + '|' + city;
+                    return visits[key] && visits[key].visited;
+                }).length;
+                
+                const total = region.cities.length;
+                const percentage = total > 0 ? Math.round((visitedCount / total) * 100) : 0;
+                
+                const div = document.createElement('div');
+                div.className = 'region-card';
+                div.innerHTML = `
+                    <div class="region-header" onclick="toggleRegion('${region.short}')">
+                        <div class="region-info">
+                            <div class="region-circle" style="position: relative;">
+                                ${createRegionCircle(visitedCount, total)}
+                            </div>
+                            <div>
+                                <div class="region-name">${region.name}</div>
+                                <div class="region-trail">${region.trail}</div>
+                            </div>
+                        </div>
+                        <div class="region-stats">
+                            <div class="region-count">${visitedCount}/${total}</div>
+                            <div class="region-percentage">${percentage}%</div>
+                        </div>
+                    </div>
+                    <div class="cities-grid" id="cities-${region.short}">
+                        ${region.cities.map(city => {
+                            const key = region.short + '|' + city;
+                            const isVisited = visits[key] && visits[key].visited;
+                            return `
+                                <div class="city-card ${isVisited ? 'visited' : ''}" 
+                                     onclick="openModal('${city}', '${region.short}')">
+                                    <div class="city-name">${city}</div>
+                                    <div class="city-status">${isVisited ? '✓ 방문 완료' : '미방문'}</div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+                
+                container.appendChild(div);
+            });
+        }
+
+        function toggleRegion(regionShort) {
+            const cities = document.getElementById('cities-' + regionShort);
+            cities.classList.toggle('open');
+        }
+
+        function setupSearch() {
+            const searchBox = document.getElementById('searchBox');
+            searchBox.addEventListener('input', (e) => {
+                const query = e.target.value.toLowerCase();
+                if (query === '') {
+                    filteredRegions = regions;
+                } else {
+                    filteredRegions = regions.filter(region => 
+                        region.name.toLowerCase().includes(query) ||
+                        region.short.toLowerCase().includes(query) ||
+                        region.cities.some(city => city.toLowerCase().includes(query))
+                    );
+                }
+                renderRegionsList();
+            });
+        }
+
+        function showTab(tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelector(`[onclick="showTab('${tabName}')"]`).classList.add('active');
+            
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+            document.getElementById('panel-' + tabName).classList.add('active');
+        }
+
+        function openModal(city, regionShort) {
+            const region = regions.find(r => r.short === regionShort);
+            const key = regionShort + '|' + city;
+            const visit = visits[key] || {};
+            
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.innerHTML = `
+                <div class="modal">
+                    <div class="modal-header">
+                        <div class="modal-title">${city}</div>
+                        <div style="font-size:14px;color:var(--color-text-secondary);">${region.name}</div>
+                    </div>
+                    <div class="modal-body">
+                        <div class="trail-info">
+                            <div class="trail-title">추천 걷기 코스</div>
+                            <div class="trail-desc">${region.trail}</div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">방문 여부</label>
+                            <select class="form-control" id="visitedSelect">
+                                <option value="false" ${!visit.visited ? 'selected' : ''}>아직 방문하지 않음</option>
+                                <option value="true" ${visit.visited ? 'selected' : ''}>방문 완료</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">여행한 사람</label>
+                            <select class="form-control" id="whoSelect">
+                                <option value="">선택하세요</option>
+                                <option value="둘 다" ${visit.who === '둘 다' ? 'selected' : ''}>둘 다</option>
+                                <option value="남편만" ${visit.who === '남편만' ? 'selected' : ''}>남편만</option>
+                                <option value="나만" ${visit.who === '나만' ? 'selected' : ''}>나만</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">방문 시기</label>
+                            <input type="month" class="form-control" id="dateInput" value="${visit.date || ''}">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">여행 기록</label>
+                            <textarea class="form-control form-textarea" id="notesInput" 
+                                      placeholder="어떤 코스를 걸었는지, 특징이나 기억에 남는 점을 적어보세요">${visit.notes || ''}</textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn" onclick="closeModal()">취소</button>
+                        <button class="btn btn-primary" onclick="saveVisit('${key}', '${city}', '${regionShort}')">저장</button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            currentModal = modal;
+            
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) closeModal();
+            });
+        }
+
+        function closeModal() {
+            if (currentModal) {
+                document.body.removeChild(currentModal);
+                currentModal = null;
+            }
+        }
+
+        function saveVisit(key, city, regionShort) {
+            const visited = document.getElementById('visitedSelect').value === 'true';
+            const who = document.getElementById('whoSelect').value;
+            const date = document.getElementById('dateInput').value;
+            const notes = document.getElementById('notesInput').value;
+            
+            visits[key] = {
+                visited,
+                who,
+                date,
+                notes,
+                city,
+                region: regions.find(r => r.short === regionShort).name,
+                regionShort
+            };
+            
+            saveData();
+            updateStats();
+            renderRegionsList();
+            renderRecords();
+            closeModal();
+            showToast('기록이 저장되었습니다!');
+        }
+
+        function renderRecords() {
+            const container = document.getElementById('recordsList');
+            const visitedPlaces = Object.values(visits).filter(v => v.visited);
+            
+            if (visitedPlaces.length === 0) {
+                container.innerHTML = `
+                    <div class="empty">
+                        <div class="empty-icon">📝</div>
+                        <div>아직 기록된 여행이 없습니다</div>
+                        <div style="margin-top:8px;font-size:13px;">지역 목록에서 방문한 곳을 기록해보세요</div>
+                    </div>
+                `;
+                return;
+            }
+            
+            visitedPlaces.sort((a, b) => {
+                if (!a.date && !b.date) return 0;
+                if (!a.date) return 1;
+                if (!b.date) return -1;
+                return b.date.localeCompare(a.date);
+            });
+            
+            container.innerHTML = visitedPlaces.map(visit => `
+                <div class="record-card">
+                    <div class="record-header">
+                        <div class="record-city">${visit.city}</div>
+                        <div class="record-date">${visit.date ? new Date(visit.date + '-01').toLocaleDateString('ko-KR', {year: 'numeric', month: 'long'}) : ''}</div>
+                    </div>
+                    ${visit.who ? `<div class="record-who">${visit.who}</div>` : ''}
+                    ${visit.notes ? `<div class="record-notes">${visit.notes}</div>` : ''}
+                </div>
+            `).join('');
+        }
+
+        // 초기화 실행
+        init();
+    </script>
+</body>
+</html>
